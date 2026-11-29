@@ -17,6 +17,7 @@ A sentiment analysis app that classifies tweets as **Positive**, **Negative** or
 - Baseline model trained from scratch on 200,000 tweets for comparison
 - Summary metrics, pie chart, top confident tweets and hashtag chart for CSV analysis
 - One-click example tweets
+- Optional irony / sarcasm detection for English tweets
 
 ![CSV analysis](screenshot-csv.png)
 
@@ -35,7 +36,7 @@ To train the baseline:
 |---|---|---|---|
 | TF-IDF + Logistic Regression | English | Positive, Negative | Trained on 200k tweets; fast, but cannot detect neutral text |
 | `cardiffnlp/twitter-roberta-base-sentiment-latest` | English | Positive, Neutral, Negative | Pretrained on tweets; used in the app |
-| `pascalrai/hinglish-twitter-roberta-base-sentiment` | Hinglish | Positive, Neutral, Negative | Fine-tuned on Hinglish tweets; used in the app |
+| `pascalrai/hinglish-twitter-roberta-base-sentiment` | Hinglish | Positive, Neutral, Negative | Fine-tuned on Hinglish tweets; used in the app | `cardiffnlp/twitter-roberta-base-irony` | English | Irony, Non-irony | Optional; flags possible sarcasm (disabled in low-memory deployments) |
 
 **Baseline accuracy (Logistic Regression):** XX% on a held-out 20% test set *(replace with your result)*
 
@@ -120,6 +121,7 @@ Python, pandas, scikit-learn, Hugging Face Transformers, PyTorch, Streamlit, Wor
 - Hinglish accuracy is lower than English, and results depend on spelling and emoji use.
 - The baseline model was trained on English tweets only and has no neutral class.
 - The CSV analysis is limited to 500 rows to keep the app responsive.
+- Irony detection is English-only and imperfect; it flags possible sarcasm but does not correct the sentiment automatically.
 
 ## Future improvements
 
