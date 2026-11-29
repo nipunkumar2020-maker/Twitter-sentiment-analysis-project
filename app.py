@@ -6,18 +6,23 @@ import streamlit as st
 from transformers import pipeline
 from wordcloud import STOPWORDS, WordCloud
 
+# Set to True for local demos. Set to False when deploying on a low-memory host
+# (the irony model needs about 500 MB of extra memory).
+ENABLE_IRONY = True
+
 MODELS = {
     "English": "cardiffnlp/twitter-roberta-base-sentiment-latest",
     "Hinglish": "pascalrai/hinglish-twitter-roberta-base-sentiment",
 }
+IRONY_MODEL = "cardiffnlp/twitter-roberta-base-irony"
 MAX_ROWS = 500
 LOW_CONFIDENCE = 0.6
 
 EXAMPLES = {
     "English": [
         "I love this new phone!",
-        "The meeting is at 3 pm tomorrow.",
-        "Worst service ever, totally disappointed",
+        "Great, it broke the first day...",
+        "I love waiting two hours for my food.",
     ],
     "Hinglish": [
         "tu mujhe pasandh heh",
@@ -35,6 +40,7 @@ HINGLISH_STOPWORDS = {
 
 # Some models return LABEL_0/1/2 instead of names
 LABEL_MAP = {"label_0": "negative", "label_1": "neutral", "label_2": "positive"}
+IRONY_MAP = {"label_0": "non_irony", "label_1": "irony"}
 
 LABELS = {
     "positive": ("Positive 😊", st.success),
@@ -43,15 +49,32 @@ LABELS = {
 }
 
 
-@st.cache_resource
+@st.cache_resource(max_entries=2)
 def load_model(model_name):
-    """Load a model once and reuse it across reruns."""
+    """Load a model once and reuse it. At most 2 models stay in memory."""
     return pipeline("sentiment-analysis", model=model_name)
 
 
 def normalize(label):
     label = label.lower()
     return LABEL_MAP.get(label, label)
+
+
+def preprocess_for_irony(text):
+    """The irony model expects @user and http placeholders."""
+    tokens = []
+    for token in text.split(" "):
+        if token.startswith("@") and len(token) > 1:
+            token = "@user"
+        elif token.startswith("http"):
+            token = "http"
+        tokens.append(token)
+    return " ".join(tokens)
+
+
+def is_irony(result):
+    label = result["label"].lower()
+    return IRONY_MAP.get(label, label) == "irony"
 
 
 def clean_for_cloud(text):
@@ -90,6 +113,15 @@ language = st.radio("Language", ["English", "Hinglish"], horizontal=True)
 classifier = load_model(MODELS[language])
 stopwords = set(STOPWORDS) | HINGLISH_STOPWORDS if language == "Hinglish" else set(STOPWORDS)
 
+use_irony = False
+if ENABLE_IRONY:
+    irony_box = st.checkbox(
+        "Detect irony / sarcasm (English only, loads an extra model)",
+        disabled=(language == "Hinglish"),
+    )
+    use_irony = irony_box and language == "English"
+irony_classifier = load_model(IRONY_MODEL) if use_irony else None
+
 if "tweet_text" not in st.session_state:
     st.session_state.tweet_text = ""
 
@@ -113,6 +145,16 @@ with tab_single:
             result = classifier(tweet, truncation=True)[0]
             text, show = LABELS[normalize(result["label"])]
             show(f"{text} ({result['score']:.0%} confidence)")
+
+            if use_irony:
+                irony = irony_classifier(preprocess_for_irony(tweet), truncation=True)[0]
+                if is_irony(irony):
+                    st.warning(
+                        f"Possible irony / sarcasm detected ({irony['score']:.0%} confidence). "
+                        "The literal sentiment above may be the opposite of what the author means."
+                    )
+                else:
+                    st.caption(f"No irony detected ({irony['score']:.0%} confidence).")
         else:
             st.warning("Please enter some text first.")
 
@@ -127,26 +169,35 @@ with tab_csv:
             st.error("The CSV must have a column named 'text'.")
         else:
             df = df.dropna(subset=["text"]).head(MAX_ROWS).copy()
+            texts = df["text"].astype(str).tolist()
 
             with st.spinner("Analysing tweets..."):
-                results = classifier(
-                    df["text"].astype(str).tolist(),
-                    truncation=True,
-                    batch_size=16,
-                )
+                results = classifier(texts, truncation=True, batch_size=16)
+
+                if use_irony:
+                    irony_results = irony_classifier(
+                        [preprocess_for_irony(t) for t in texts],
+                        truncation=True,
+                        batch_size=16,
+                    )
 
             df["sentiment"] = [normalize(r["label"]).capitalize() for r in results]
             df["confidence"] = [round(r["score"], 3) for r in results]
+
+            if use_irony:
+                df["possibly_ironic"] = ["Yes" if is_irony(r) else "No" for r in irony_results]
 
             # Summary numbers
             total = len(df)
             positive_pct = (df["sentiment"] == "Positive").mean()
             low_conf = (df["confidence"] < LOW_CONFIDENCE).sum()
 
-            m1, m2, m3 = st.columns(3)
+            m1, m2, m3, m4 = st.columns(4)
             m1.metric("Tweets analysed", total)
             m2.metric("Positive", f"{positive_pct:.0%}")
             m3.metric(f"Low confidence (<{LOW_CONFIDENCE:.0%})", int(low_conf))
+            if use_irony:
+                m4.metric("Possibly ironic", int((df["possibly_ironic"] == "Yes").sum()))
 
             # Bar chart and pie chart side by side
             counts = df["sentiment"].value_counts()
@@ -180,6 +231,19 @@ with tab_csv:
                     st.write("None found.")
                 else:
                     st.dataframe(top, hide_index=True)
+
+            # Possibly ironic tweets
+            if use_irony:
+                st.subheader("Possibly ironic tweets")
+                ironic = df[df["possibly_ironic"] == "Yes"][["text", "sentiment", "confidence"]]
+                if ironic.empty:
+                    st.write("None found.")
+                else:
+                    st.caption(
+                        "For these tweets the literal sentiment may be the opposite "
+                        "of the author's intent."
+                    )
+                    st.dataframe(ironic, hide_index=True)
 
             # Hashtags
             hashtags = (
