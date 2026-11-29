@@ -52,8 +52,10 @@ To train the baseline:
 | The meeting is at 3 pm tomorrow. | Negative | Neutral |
 | I love this new phone! | Positive | Positive |
 | Worst service ever, totally disappointed | Negative | Negative |
+| I will submit the report by Friday. | Positive | Neutral |
+| Not bad, not great either. | Positive | Negative |
 
-*(Replace with the output of `python compare.py`.)*
+Logistic Regression has no neutral class, so it is forced to pick Positive or Negative for neutral statements. RoBERTa correctly returns Neutral for factual sentences. Mixed or ambiguous text such as "Not bad, not great either." is still hard for both models.
 
 The baseline model only knows two classes, so it must label neutral sentences as positive or negative. This is the main reason the app uses RoBERTa.
 
