@@ -38,7 +38,12 @@ To train the baseline:
 | `cardiffnlp/twitter-roberta-base-sentiment-latest` | English | Positive, Neutral, Negative | Pretrained on tweets; used in the app |
 | `pascalrai/hinglish-twitter-roberta-base-sentiment` | Hinglish | Positive, Neutral, Negative | Fine-tuned on Hinglish tweets; used in the app | `cardiffnlp/twitter-roberta-base-irony` | English | Irony, Non-irony | Optional; flags possible sarcasm (disabled in low-memory deployments) |
 
-**Baseline accuracy (Logistic Regression):** XX% on a held-out 20% test set *(replace with your result)*
+**Baseline accuracy (Logistic Regression):** 79.6% on a held-out test set of 40,000 tweets (20% of the 200,000-tweet sample).
+
+| Class | Precision | Recall | F1-score |
+|---|---|---|---|
+| Negative (0) | 0.80 | 0.79 | 0.79 |
+| Positive (1) | 0.79 | 0.81 | 0.80 |
 
 ### Example comparison
 
