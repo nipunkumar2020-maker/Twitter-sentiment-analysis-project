@@ -4,7 +4,7 @@ A sentiment analysis app that classifies tweets as **Positive**, **Negative** or
 
 **Live demo:** <add-your-streamlit-link-here>
 
-![Single tweet analysis](screenshot.png)
+![Single tweet analysis](Screenshots/screenshot.png)
 
 ## Features
 
@@ -19,8 +19,10 @@ A sentiment analysis app that classifies tweets as **Positive**, **Negative** or
 - One-click example tweets
 - Optional irony / sarcasm detection for English tweets
 
-![CSV analysis](screenshot-csv.png)
-
+![CSV overview](Screenshots/csv-overview.png)
+![Top tweets](Screenshots/csv-tweets.png)
+![Word cloud](Screenshots/csv-wordcloud.png)
+![Graphs](Screenshots/csv-graph.png)
 ## Dataset
 
 [Sentiment140](https://www.kaggle.com/datasets/kazanova/sentiment140) from Kaggle: 1.6 million tweets labelled as negative (0) or positive (4). It is used only to train the baseline model and is not included in this repository because of its size.
