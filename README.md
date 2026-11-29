@@ -23,6 +23,7 @@ A sentiment analysis app that classifies tweets as **Positive**, **Negative** or
 ![Top tweets](Screenshots/csv-tweets.png)
 ![Word cloud](Screenshots/csv-wordcloud.png)
 ![Graphs](Screenshots/csv-graph.png)
+![Results](Screenshots/csv-results.png)
 ## Dataset
 
 [Sentiment140](https://www.kaggle.com/datasets/kazanova/sentiment140) from Kaggle: 1.6 million tweets labelled as negative (0) or positive (4). It is used only to train the baseline model and is not included in this repository because of its size.
