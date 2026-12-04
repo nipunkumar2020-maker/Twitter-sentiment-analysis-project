@@ -50,6 +50,9 @@ To train the baseline:
 | Negative (0) | 0.80 | 0.79 | 0.79 |
 | Positive (1) | 0.79 | 0.81 | 0.80 |
 
+![Confusion matrix](Screenshots/confusion_matrix.png)
+
+
 ### Example comparison
 
 | Sentence | Logistic Regression | RoBERTa |
