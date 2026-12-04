@@ -63,13 +63,13 @@ cm = confusion_matrix(y_test, pred)
 print("Confusion matrix:")
 print(cm)
 
-os.makedirs(os.path.join(BASE, "screenshots"), exist_ok=True)
+os.makedirs(os.path.join(BASE, "Screenshots"), exist_ok=True)
 disp = ConfusionMatrixDisplay(cm, display_labels=["Negative", "Positive"])
 disp.plot(cmap="Blues", values_format="d")
 plt.title("Confusion matrix: Logistic Regression")
 plt.tight_layout()
-plt.savefig(os.path.join(BASE, "screenshots", "confusion_matrix.png"), dpi=150)
-print("Saved screenshots/confusion_matrix.png")
+plt.savefig(os.path.join(BASE, "Screenshots", "confusion_matrix.png"), dpi=150)
+print("Saved Screenshots/confusion_matrix.png")
 
 # ---------- Try a few sentences ----------
 for text in ["I love this new phone!", "Worst service ever, so disappointed"]:

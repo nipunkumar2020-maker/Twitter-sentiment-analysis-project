@@ -276,7 +276,7 @@ with tab_perf:
     st.subheader("Baseline model: Logistic Regression")
     st.write("Accuracy: **79.6%** on 40,000 held-out tweets.")
 
-    matrix_path = Path(__file__).parent / "screenshots" / "confusion_matrix.png"
+    matrix_path = Path(__file__).parent / "Screenshots" / "confusion_matrix.png"
     if matrix_path.exists():
         st.image(
             str(matrix_path),
@@ -284,6 +284,6 @@ with tab_perf:
             width=500,
         )
     else:
-        st.info("Run sentiment.py to generate screenshots/confusion_matrix.png.")
+        st.info("Run sentiment.py to generate Screenshots/confusion_matrix.png.")
 
     st.caption("The RoBERTa models are pretrained and were not re-evaluated here.")
