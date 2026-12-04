@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -125,7 +126,7 @@ irony_classifier = load_model(IRONY_MODEL) if use_irony else None
 if "tweet_text" not in st.session_state:
     st.session_state.tweet_text = ""
 
-tab_single, tab_csv = st.tabs(["Single tweet", "Upload CSV"])
+tab_single, tab_csv, tab_perf = st.tabs(["Single tweet", "Upload CSV", "Model performance"])
 
 with tab_single:
     st.write("Try an example:")
@@ -270,3 +271,19 @@ with tab_csv:
                 file_name="sentiment_results.csv",
                 mime="text/csv",
             )
+
+with tab_perf:
+    st.subheader("Baseline model: Logistic Regression")
+    st.write("Accuracy: **79.6%** on 40,000 held-out tweets.")
+
+    matrix_path = Path(__file__).parent / "screenshots" / "confusion_matrix.png"
+    if matrix_path.exists():
+        st.image(
+            str(matrix_path),
+            caption="Confusion matrix (rows = actual, columns = predicted)",
+            width=500,
+        )
+    else:
+        st.info("Run sentiment.py to generate screenshots/confusion_matrix.png.")
+
+    st.caption("The RoBERTa models are pretrained and were not re-evaluated here.")
